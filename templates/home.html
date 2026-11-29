@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Health Alliance - Smart Healthcare Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { font-family: 'Nunito', sans-serif; background: #f0f4f8; color: #2d3748; overflow-x: hidden; }
+
+        /* NAV */
+        .nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            padding: 1rem 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 0.75rem; }
+        .nav-logo-icon {
+            width: 45px; height: 45px; border-radius: 12px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; box-shadow: 0 4px 15px rgba(0,119,182,0.3);
+        }
+        .nav-logo-text { font-size: 1.5rem; font-weight: 800; color: #0077b6; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #4a5568; font-weight: 600; transition: color 0.3s; }
+        .nav-links a:hover { color: #0077b6; }
+        .nav-cta {
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: white; padding: 0.75rem 1.75rem; border-radius: 50px;
+            text-decoration: none; font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,119,182,0.3);
+            transition: all 0.3s;
+        }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,119,182,0.4); }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0077b6 0%, #00b4d8 50%, #90e0ef 100%);
+            display: flex; align-items: center;
+            padding: 8rem 2rem 4rem;
+            position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="cross" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 5 L10 15 M5 10 L15 10" stroke="%23ffffff" stroke-width="0.5" opacity="0.15"/></pattern></defs><rect width="100" height="100" fill="url(%23cross)"/></svg>');
+        }
+        .hero-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; position: relative; z-index: 2; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: rgba(255,255,255,0.2); color: white;
+            padding: 0.5rem 1.25rem; border-radius: 50px;
+            font-weight: 600; font-size: 0.9rem; margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 3.8rem);
+            color: white; line-height: 1.2; margin-bottom: 1.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .hero p { font-size: 1.2rem; color: rgba(255,255,255,0.9); margin-bottom: 2.5rem; line-height: 1.7; }
+        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn-white {
+            background: white; color: #0077b6;
+            padding: 1rem 2.5rem; border-radius: 50px;
+            text-decoration: none; font-weight: 700; font-size: 1.1rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+        .btn-white:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .btn-outline {
+            background: transparent; color: white;
+            padding: 1rem 2.5rem; border-radius: 50px;
+            text-decoration: none; font-weight: 700; font-size: 1.1rem;
+            border: 2px solid rgba(255,255,255,0.7);
+            transition: all 0.3s;
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.15); }
+
+        /* HERO CARDS */
+        .hero-visual { position: relative; }
+        .hero-card {
+            background: rgba(255,255,255,0.15); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px; padding: 1.5rem;
+            color: white; margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        .hero-card:hover { transform: translateX(-5px); background: rgba(255,255,255,0.2); }
+        .hero-card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+        .hero-card-icon {
+            width: 45px; height: 45px; border-radius: 12px;
+            background: rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+        }
+        .hero-card h4 { font-weight: 700; font-size: 1rem; }
+        .hero-card p { font-size: 0.85rem; opacity: 0.85; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #48bb78; display: inline-block; margin-right: 5px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* STATS */
+        .stats { background: white; padding: 4rem 2rem; }
+        .stats-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center; }
+        .stat-item { padding: 2rem; border-radius: 20px; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; transition: all 0.3s; }
+        .stat-item:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,119,182,0.15); }
+        .stat-number { font-size: 3rem; font-weight: 800; color: #0077b6; margin-bottom: 0.5rem; }
+        .stat-label { color: #64748b; font-weight: 600; }
+
+        /* SERVICES */
+        .services { padding: 6rem 2rem; background: #f0f4f8; }
+        .services-container { max-width: 1200px; margin: 0 auto; }
+        .section-tag { display: inline-block; background: #e0f2fe; color: #0077b6; padding: 0.4rem 1rem; border-radius: 50px; font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem; }
+        .section-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: #1e293b; margin-bottom: 1rem; }
+        .section-subtitle { color: #64748b; font-size: 1.1rem; margin-bottom: 3rem; max-width: 600px; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .service-card {
+            background: white; border-radius: 25px; padding: 2.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 2px solid transparent; transition: all 0.4s;
+            position: relative; overflow: hidden;
+        }
+        .service-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        }
+        .service-card:nth-child(1)::before { background: linear-gradient(90deg, #0077b6, #00b4d8); }
+        .service-card:nth-child(2)::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+        .service-card:nth-child(3)::before { background: linear-gradient(90deg, #059669, #34d399); }
+        .service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.12); }
+        .service-card:nth-child(1):hover { border-color: #00b4d8; }
+        .service-card:nth-child(2):hover { border-color: #a78bfa; }
+        .service-card:nth-child(3):hover { border-color: #34d399; }
+        .service-icon {
+            width: 70px; height: 70px; border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; margin-bottom: 1.5rem;
+        }
+        .service-card:nth-child(1) .service-icon { background: linear-gradient(135deg, #e0f2fe, #bae6fd); }
+        .service-card:nth-child(2) .service-icon { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+        .service-card:nth-child(3) .service-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+        .service-card h3 { font-size: 1.4rem; font-weight: 700; color: #1e293b; margin-bottom: 1rem; }
+        .service-card p { color: #64748b; line-height: 1.7; margin-bottom: 1.5rem; }
+        .service-features { list-style: none; }
+        .service-features li { display: flex; align-items: center; gap: 0.5rem; color: #4a5568; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .service-features li::before { content: '✓'; color: #0077b6; font-weight: 700; }
+
+        /* HOW IT WORKS */
+        .how-it-works { padding: 6rem 2rem; background: white; }
+        .how-container { max-width: 1200px; margin: 0 auto; }
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 3rem; }
+        .step-card { text-align: center; padding: 2rem; }
+        .step-number {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            color: white; font-size: 1.5rem; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.5rem; box-shadow: 0 8px 20px rgba(0,119,182,0.3);
+        }
+        .step-card h3 { font-size: 1.2rem; font-weight: 700; color: #1e293b; margin-bottom: 0.75rem; }
+        .step-card p { color: #64748b; line-height: 1.6; }
+
+        /* FOOTER */
+        .footer { background: linear-gradient(135deg, #0077b6, #023e8a); color: white; padding: 4rem 2rem 2rem; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+        .footer-brand p { opacity: 0.8; line-height: 1.7; margin-top: 1rem; }
+        .footer-links h4 { font-weight: 700; margin-bottom: 1rem; }
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 0.5rem; }
+        .footer-links a { color: rgba(255,255,255,0.8); text-decoration: none; transition: color 0.3s; }
+        .footer-links a:hover { color: white; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.2); padding-top: 2rem; text-align: center; opacity: 0.8; }
+
+        @media (max-width: 768px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .hero-visual { display: none; }
+            .footer-content { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-logo">
+            <div class="nav-logo-icon">🏥</div>
+            <span class="nav-logo-text">MediCare</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="/login" class="nav-cta">Patient Portal</a>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-grid">
+            <div class="hero-content">
+                <div class="hero-badge">🏥 Trusted by 500+ Healthcare Providers</div>
+                <h1>Smart Healthcare Scheduling & Billing Platform</h1>
+                <p>Streamline doctor appointments, eliminate scheduling conflicts, and automate outpatient billing with our intelligent healthcare orchestration platform.</p>
+                <div class="hero-buttons">
+                    <a href="/login" class="btn-white">Book Appointment</a>
+                    <a href="#services" class="btn-outline">Learn More</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-card">
+                    <div class="hero-card-header">
+                        <div class="hero-card-icon">👨‍⚕️</div>
+                        <div>
+                            <h4>Dr. Sarah Johnson</h4>
+                            <p><span class="status-dot"></span>Available Now · Cardiology</p>
+                        </div>
+                    </div>
+                    <p>Next available slot: Today 2:30 PM</p>
+                </div>
+                <div class="hero-card">
+                    <div class="hero-card-header">
+                        <div class="hero-card-icon">📅</div>
+                        <div>
+                            <h4>Appointment Confirmed</h4>
+                            <p>John Smith · June 15, 09:00 AM</p>
+                        </div>
+                    </div>
+                    <p>Consultation fee: $250 · Invoice generated ✓</p>
+                </div>
+                <div class="hero-card">
+                    <div class="hero-card-header">
+                        <div class="hero-card-icon">💳</div>
+                        <div>
+                            <h4>Invoice INV-001 Paid</h4>
+                            <p>Outpatient Billing · Automated</p>
+                        </div>
+                    </div>
+                    <p>Payment processed successfully ✓</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Healthcare Providers</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">50K+</div>
+                <div class="stat-label">Appointments Booked</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">99.9%</div>
+                <div class="stat-label">System Uptime</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">$2M+</div>
+                <div class="stat-label">Billing Processed</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="services" id="services">
+        <div class="services-container">
+            <div class="section-tag">Our Services</div>
+            <h2 class="section-title">Complete Healthcare Management</h2>
+            <p class="section-subtitle">Three powerful microservices working together to deliver seamless healthcare operations.</p>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">👨‍⚕️</div>
+                    <h3>Doctor Service</h3>
+                    <p>Comprehensive physician profile management with real-time availability tracking across all medical facilities.</p>
+                    <ul class="service-features">
+                        <li>Physician profile management</li>
+                        <li>Real-time availability tracking</li>
+                        <li>Specialty-based filtering</li>
+                        <li>Multi-facility coordination</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">📅</div>
+                    <h3>Appointment Service</h3>
+                    <p>Intelligent appointment booking with automated conflict detection and lifecycle management.</p>
+                    <ul class="service-features">
+                        <li>Smart slot allocation</li>
+                        <li>Conflict-free scheduling</li>
+                        <li>Automated reminders</li>
+                        <li>Booking lifecycle tracking</li>
+                    </ul>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">💳</div>
+                    <h3>Billing Service</h3>
+                    <p>Automated outpatient consultation billing with instant invoice generation and payment tracking.</p>
+                    <ul class="service-features">
+                        <li>Automated invoice generation</li>
+                        <li>Consultation fee calculation</li>
+                        <li>Payment status tracking</li>
+                        <li>Billing history reports</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works" id="how-it-works">
+        <div class="how-container">
+            <div class="section-tag">How It Works</div>
+            <h2 class="section-title">Simple. Fast. Reliable.</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Register & Login</h3>
+                    <p>Create your patient account with JWT-secured authentication to protect your health data.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Find a Doctor</h3>
+                    <p>Browse available physicians by specialty, experience, and real-time availability.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Book Appointment</h3>
+                    <p>Select your preferred time slot and confirm your appointment instantly.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Get Invoice</h3>
+                    <p>Receive automated consultation invoices and manage payments seamlessly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="nav-logo">
+                    <div class="nav-logo-icon">🏥</div>
+                    <span style="font-size: 1.5rem; font-weight: 800; color: white;">MediCare</span>
+                </div>
+                <p>MediCare Health Alliance - Revolutionizing healthcare scheduling and billing with intelligent microservices architecture.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="#">Doctor Service</a></li>
+                    <li><a href="#">Appointment Service</a></li>
+                    <li><a href="#">Billing Service</a></li>
+                    <li><a href="#">API Gateway</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="#">JWT Authentication</a></li>
+                    <li><a href="#">Eureka Discovery</a></li>
+                    <li><a href="#">Microservices</a></li>
+                    <li><a href="/login">Patient Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 MediCare Health Alliance. All rights reserved. | Secured with JWT Authentication</p>
+        </div>
+    </footer>
+</body>
+</html>

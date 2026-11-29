@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MediCare Health Alliance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #0077b6 0%, #00b4d8 50%, #90e0ef 100%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;
+        }
+        .login-wrapper { display: grid; grid-template-columns: 1fr 1fr; max-width: 900px; width: 100%; border-radius: 30px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.2); }
+        .login-left {
+            background: linear-gradient(135deg, #023e8a, #0077b6);
+            padding: 3rem; color: white; display: flex; flex-direction: column; justify-content: center;
+        }
+        .login-left h2 { font-size: 2rem; font-weight: 800; margin-bottom: 1rem; }
+        .login-left p { opacity: 0.85; line-height: 1.7; margin-bottom: 2rem; }
+        .feature-list { list-style: none; }
+        .feature-list li { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; font-weight: 600; }
+        .feature-list li span { width: 35px; height: 35px; background: rgba(255,255,255,0.15); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .login-right { background: white; padding: 3rem; }
+        .login-logo { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+        .login-logo-icon { width: 45px; height: 45px; border-radius: 12px; background: linear-gradient(135deg, #00b4d8, #0077b6); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .login-logo-text { font-size: 1.5rem; font-weight: 800; color: #0077b6; }
+        .login-right h3 { font-size: 1.8rem; font-weight: 800; color: #1e293b; margin-bottom: 0.5rem; }
+        .login-right p { color: #64748b; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label { display: block; font-weight: 700; color: #374151; margin-bottom: 0.5rem; }
+        .form-input {
+            width: 100%; padding: 1rem; border: 2px solid #e2e8f0; border-radius: 12px;
+            font-size: 1rem; font-family: 'Nunito', sans-serif; transition: all 0.3s;
+        }
+        .form-input:focus { outline: none; border-color: #0077b6; box-shadow: 0 0 0 3px rgba(0,119,182,0.1); }
+        .login-btn {
+            width: 100%; background: linear-gradient(135deg, #0077b6, #00b4d8);
+            color: white; padding: 1rem; border: none; border-radius: 12px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s;
+            font-family: 'Nunito', sans-serif;
+        }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,119,182,0.3); }
+        .demo-section { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e2e8f0; }
+        .demo-title { text-align: center; color: #64748b; font-weight: 600; margin-bottom: 1rem; }
+        .demo-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .demo-btn {
+            padding: 0.75rem; background: #f8fafc; border: 2px solid #e2e8f0;
+            border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.3s;
+            font-family: 'Nunito', sans-serif;
+        }
+        .demo-btn:hover { border-color: #0077b6; background: #e0f2fe; }
+        .demo-btn strong { display: block; color: #1e293b; margin-bottom: 0.25rem; }
+        .demo-btn span { color: #64748b; font-size: 0.8rem; }
+        @media (max-width: 768px) { .login-wrapper { grid-template-columns: 1fr; } .login-left { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-left">
+            <h2>Welcome to MediCare Health Alliance</h2>
+            <p>Your trusted platform for seamless healthcare scheduling and billing management.</p>
+            <ul class="feature-list">
+                <li><span>🔒</span> JWT Secured Authentication</li>
+                <li><span>📅</span> Smart Appointment Booking</li>
+                <li><span>👨⚕️</span> Expert Physician Network</li>
+                <li><span>💳</span> Automated Billing System</li>
+                <li><span>🔍</span> Eureka Service Discovery</li>
+            </ul>
+        </div>
+        <div class="login-right">
+            <div class="login-logo">
+                <div class="login-logo-icon">🏥</div>
+                <span class="login-logo-text">MediCare</span>
+            </div>
+            <h3>Sign In</h3>
+            <p>Access your healthcare portal</p>
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" id="username" class="form-input" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="login-btn">Sign In to Portal</button>
+            </form>
+            <div class="demo-section">
+                <div class="demo-title">Demo Accounts</div>
+                <div class="demo-accounts">
+                    <button class="demo-btn" onclick="document.getElementById('username').value='admin'">
+                        <strong>👨⚕️ Admin</strong>
+                        <span>Full system access</span>
+                    </button>
+                    <button class="demo-btn" onclick="document.getElementById('username').value='patient1'">
+                        <strong>🧑 Patient</strong>
+                        <span>Book appointments</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

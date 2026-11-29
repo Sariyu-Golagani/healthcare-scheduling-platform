@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MediCare Health Alliance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Nunito', sans-serif; background: #f0f4f8; color: #2d3748; display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+        .sidebar { background: linear-gradient(180deg, #023e8a 0%, #0077b6 100%); padding: 2rem 1.5rem; position: fixed; height: 100vh; width: 260px; display: flex; flex-direction: column; overflow-y: auto; }
+        .sidebar-logo { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .sidebar-logo-icon { width: 45px; height: 45px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .sidebar-logo-text { font-size: 1.4rem; font-weight: 800; color: white; }
+        .nav-section-title { color: rgba(255,255,255,0.5); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin: 1.25rem 0 0.5rem; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: 12px; color: rgba(255,255,255,0.8); text-decoration: none; font-weight: 600; transition: all 0.3s; margin-bottom: 0.2rem; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-item-icon { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+        .sidebar-footer { margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.2); }
+        .user-card { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem; background: rgba(255,255,255,0.1); border-radius: 12px; margin-bottom: 0.5rem; }
+        .user-avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+        .user-info h4 { color: white; font-weight: 700; font-size: 0.88rem; }
+        .user-info p { color: rgba(255,255,255,0.65); font-size: 0.78rem; }
+
+        .main { margin-left: 260px; padding: 2rem; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: white; padding: 1.25rem 2rem; border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .topbar h1 { font-size: 1.7rem; font-weight: 800; color: #1e293b; }
+        .topbar p { color: #64748b; font-size: 0.9rem; }
+        .topbar-actions { display: flex; gap: 1rem; align-items: center; }
+        .btn { padding: 0.7rem 1.4rem; border-radius: 12px; font-weight: 700; text-decoration: none; transition: all 0.3s; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+        .btn-primary { background: linear-gradient(135deg, #0077b6, #00b4d8); color: white; box-shadow: 0 4px 15px rgba(0,119,182,0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,119,182,0.4); }
+        .btn-outline { background: white; color: #0077b6; border: 2px solid #0077b6; }
+        .btn-outline:hover { background: #e0f2fe; }
+
+        /* NOTIFICATION BELL */
+        .notif-btn { position: relative; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 0.7rem; cursor: pointer; font-size: 1.2rem; transition: all 0.3s; }
+        .notif-btn:hover { border-color: #0077b6; background: #e0f2fe; }
+        .notif-badge { position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .notif-panel { display: none; position: absolute; top: 60px; right: 0; width: 340px; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); z-index: 100; overflow: hidden; }
+        .notif-panel.open { display: block; }
+        .notif-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 800; color: #1e293b; font-size: 1rem; }
+        .notif-item { padding: 1rem 1.5rem; border-bottom: 1px solid #f8fafc; display: flex; gap: 0.75rem; align-items: flex-start; transition: background 0.2s; }
+        .notif-item:hover { background: #f8fafc; }
+        .notif-item.unread { background: #f0f9ff; }
+        .notif-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+        .notif-icon.appointment { background: #dbeafe; }
+        .notif-icon.billing { background: #d1fae5; }
+        .notif-icon.system { background: #ede9fe; }
+        .notif-text p { font-size: 0.85rem; color: #374151; font-weight: 600; line-height: 1.4; }
+        .notif-text span { font-size: 0.75rem; color: #94a3b8; }
+        .topbar-right { position: relative; display: flex; gap: 1rem; align-items: center; }
+
+        /* STATS */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 1.1rem; transition: all 0.3s; border: 2px solid transparent; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .stat-card:nth-child(1):hover { border-color: #00b4d8; }
+        .stat-card:nth-child(2):hover { border-color: #7c3aed; }
+        .stat-card:nth-child(3):hover { border-color: #059669; }
+        .stat-card:nth-child(4):hover { border-color: #f59e0b; }
+        .stat-card:nth-child(5):hover { border-color: #ef4444; }
+        .stat-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+        .stat-card:nth-child(1) .stat-icon { background: linear-gradient(135deg, #e0f2fe, #bae6fd); }
+        .stat-card:nth-child(2) .stat-icon { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+        .stat-card:nth-child(3) .stat-icon { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+        .stat-card:nth-child(4) .stat-icon { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .stat-card:nth-child(5) .stat-icon { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+        .stat-number { font-size: 1.8rem; font-weight: 800; color: #1e293b; }
+        .stat-label { color: #64748b; font-weight: 600; font-size: 0.85rem; }
+        .stat-change { font-size: 0.78rem; font-weight: 700; color: #059669; }
+
+        /* MAIN GRID */
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .card { background: white; border-radius: 20px; padding: 1.75rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .card-title { font-size: 1.1rem; font-weight: 800; color: #1e293b; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th { text-align: left; padding: 0.7rem 1rem; background: #f8fafc; color: #64748b; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .table th:first-child { border-radius: 10px 0 0 10px; }
+        .table th:last-child { border-radius: 0 10px 10px 0; }
+        .table td { padding: 0.9rem 1rem; border-bottom: 1px solid #f1f5f9; color: #374151; font-weight: 600; font-size: 0.9rem; }
+        .table tr:last-child td { border-bottom: none; }
+        .table tr:hover td { background: #f8fafc; }
+        .badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .badge-confirmed { background: #d1fae5; color: #065f46; }
+        .badge-pending   { background: #fef3c7; color: #92400e; }
+        .badge-paid      { background: #d1fae5; color: #065f46; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; }
+
+        .doctor-item { display: flex; align-items: center; gap: 1rem; padding: 0.85rem; border-radius: 12px; transition: all 0.3s; margin-bottom: 0.4rem; }
+        .doctor-item:hover { background: #f8fafc; }
+        .doctor-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #e0f2fe, #bae6fd); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .doctor-info h4 { font-weight: 700; color: #1e293b; font-size: 0.9rem; }
+        .doctor-info p { color: #64748b; font-size: 0.8rem; }
+        .avail-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+        .avail-yes { background: #10b981; }
+        .avail-no  { background: #ef4444; }
+
+        /* MICROSERVICES PANEL */
+        .services-grid-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .service-status-card { background: white; border-radius: 16px; padding: 1.25rem 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 1rem; border-left: 4px solid #10b981; transition: all 0.3s; }
+        .service-status-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .service-status-card.down { border-left-color: #ef4444; }
+        .service-dot { width: 12px; height: 12px; border-radius: 50%; background: #10b981; flex-shrink: 0; animation: pulse 2s infinite; }
+        .service-dot.down { background: #ef4444; animation: none; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.2)} }
+        .service-info h4 { font-weight: 700; color: #1e293b; font-size: 0.9rem; }
+        .service-info p { color: #64748b; font-size: 0.78rem; }
+        .service-badge-up   { background: #d1fae5; color: #065f46; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-left: auto; }
+        .service-badge-down { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-left: auto; }
+
+        /* REVENUE CHART BARS */
+        .revenue-bars { display: flex; align-items: flex-end; gap: 0.5rem; height: 80px; margin-top: 1rem; }
+        .rev-bar { flex: 1; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #00b4d8, #0077b6); transition: all 0.3s; cursor: pointer; }
+        .rev-bar:hover { opacity: 0.8; }
+        .rev-labels { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+        .rev-label { flex: 1; text-align: center; font-size: 0.7rem; color: #94a3b8; font-weight: 600; }
+
+        @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { body { grid-template-columns: 1fr; } .sidebar { display: none; } .main { margin-left: 0; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🏥</div>
+            <span class="sidebar-logo-text">MediCare</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Main Menu</div>
+            <a href="/dashboard" class="nav-item active"><div class="nav-item-icon">📊</div> Dashboard</a>
+            <a href="/doctors" class="nav-item"><div class="nav-item-icon">👨⚕️</div> Doctors</a>
+            <a href="/appointments" class="nav-item"><div class="nav-item-icon">📅</div> Appointments</a>
+            <a href="/billing" class="nav-item"><div class="nav-item-icon">💳</div> Billing</a>
+            <a href="/records" class="nav-item"><div class="nav-item-icon">📋</div> Medical Records</a>
+            <div class="nav-section-title">System</div>
+            <a href="/services" class="nav-item"><div class="nav-item-icon">⚙️</div> Microservices</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <div class="user-avatar">👤</div>
+                <div class="user-info">
+                    <h4>{{ name }}</h4>
+                    <p>{{ role.title() }}</p>
+                </div>
+            </div>
+            <a href="/logout" class="nav-item" style="margin-top:0.5rem;">
+                <div class="nav-item-icon">🚪</div> Logout
+            </a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <h1>Welcome, {{ name }}! 👋</h1>
+                <p>{{ "Today is " + now if now else "Healthcare management overview" }}</p>
+            </div>
+            <div class="topbar-right">
+                <div style="position:relative;">
+                    <button class="notif-btn" onclick="toggleNotif()">🔔
+                        {% if unread > 0 %}<span class="notif-badge">{{ unread }}</span>{% endif %}
+                    </button>
+                    <div class="notif-panel" id="notifPanel">
+                        <div class="notif-header">🔔 Notifications</div>
+                        {% for n in notifications %}
+                        <div class="notif-item {{ 'unread' if not n.read }}">
+                            <div class="notif-icon {{ n.type }}">
+                                {{ '📅' if n.type == 'appointment' else ('💳' if n.type == 'billing' else '⚙️') }}
+                            </div>
+                            <div class="notif-text">
+                                <p>{{ n.message }}</p>
+                                <span>{{ n.time }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if role == 'patient' %}
+                    <a href="/appointments" class="btn btn-primary">📅 Book Appointment</a>
+                {% else %}
+                    <a href="/doctors" class="btn btn-primary">👨⚕️ Manage Doctors</a>
+                {% endif %}
+                <a href="/billing" class="btn btn-outline">💳 Billing</a>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👨⚕️</div>
+                <div>
+                    <div class="stat-number">{{ doctors|length }}</div>
+                    <div class="stat-label">Total Doctors</div>
+                    <div class="stat-change">↑ 2 new this month</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div>
+                    <div class="stat-number">{{ appointments|length }}</div>
+                    <div class="stat-label">Appointments</div>
+                    <div class="stat-change">↑ 12% this week</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div>
+                    <div class="stat-number">${{ "%.0f"|format(total_revenue) }}</div>
+                    <div class="stat-label">Revenue Collected</div>
+                    <div class="stat-change">↑ Paid invoices</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div>
+                    <div class="stat-number">${{ "%.0f"|format(pending_amount) }}</div>
+                    <div class="stat-label">Pending Billing</div>
+                    <div class="stat-change" style="color:#f59e0b;">⚠ Awaiting payment</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏥</div>
+                <div>
+                    <div class="stat-number">{{ doctors|selectattr('available')|list|length }}</div>
+                    <div class="stat-label">Available Now</div>
+                    <div class="stat-change">↑ Ready to consult</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MICROSERVICES STATUS -->
+        <div class="card" style="margin-bottom:2rem;">
+            <div class="card-header">
+                <h3 class="card-title">⚙️ Microservices Health — Eureka Discovery</h3>
+                <a href="/services" class="btn btn-outline" style="font-size:0.8rem;padding:0.5rem 1rem;">Full Monitor</a>
+            </div>
+            <div class="services-grid-panel" style="margin-bottom:0;">
+                {% for svc in services %}
+                <div class="service-status-card {{ 'down' if svc.status != 'UP' }}">
+                    <div class="service-dot {{ 'down' if svc.status != 'UP' }}"></div>
+                    <div class="service-info">
+                        <h4>{{ svc.name }}</h4>
+                        <p>Port {{ svc.port }} · {{ svc.instances }} instance{{ 's' if svc.instances > 1 }}</p>
+                    </div>
+                    <span class="{{ 'service-badge-up' if svc.status == 'UP' else 'service-badge-down' }}">{{ svc.status }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- APPOINTMENTS + DOCTORS -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📅 Recent Appointments</h3>
+                    <a href="/appointments" class="btn btn-outline" style="font-size:0.8rem;padding:0.5rem 1rem;">View All</a>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th><th>Doctor</th><th>Date & Time</th><th>Type</th><th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td>{{ appt.patient }}</td>
+                            <td>{{ appt.doctor }}</td>
+                            <td>{{ appt.date }} · {{ appt.time }}</td>
+                            <td>{{ appt.type }}</td>
+                            <td><span class="badge badge-{{ appt.status.lower() }}">{{ appt.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">👨⚕️ Available Doctors</h3>
+                    <a href="/doctors" class="btn btn-outline" style="font-size:0.8rem;padding:0.5rem 1rem;">All</a>
+                </div>
+                {% for doctor in doctors[:5] %}
+                <div class="doctor-item">
+                    <div class="doctor-avatar">{{ doctor.img }}</div>
+                    <div class="doctor-info">
+                        <h4>{{ doctor.name }}</h4>
+                        <p>{{ doctor.specialty }} · ⭐ {{ doctor.rating }}</p>
+                        <p><span class="avail-dot {{ 'avail-yes' if doctor.available else 'avail-no' }}"></span>{{ 'Available' if doctor.available else 'Unavailable' }} · ${{ doctor.fee }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- BILLING SUMMARY -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">💳 Billing Overview</h3>
+                <a href="/billing" class="btn btn-outline" style="font-size:0.8rem;padding:0.5rem 1rem;">Full Report</a>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                <div style="background:#f0fdf4;border-radius:14px;padding:1.25rem;text-align:center;border:1px solid #bbf7d0;">
+                    <div style="font-size:1.6rem;font-weight:800;color:#059669;">${{ "%.2f"|format(total_revenue) }}</div>
+                    <div style="color:#64748b;font-weight:600;font-size:0.85rem;">Total Collected</div>
+                </div>
+                <div style="background:#fffbeb;border-radius:14px;padding:1.25rem;text-align:center;border:1px solid #fde68a;">
+                    <div style="font-size:1.6rem;font-weight:800;color:#d97706;">${{ "%.2f"|format(pending_amount) }}</div>
+                    <div style="color:#64748b;font-weight:600;font-size:0.85rem;">Pending</div>
+                </div>
+                <div style="background:#eff6ff;border-radius:14px;padding:1.25rem;text-align:center;border:1px solid #bfdbfe;">
+                    <div style="font-size:1.6rem;font-weight:800;color:#0077b6;">{{ invoices|length }}</div>
+                    <div style="color:#64748b;font-weight:600;font-size:0.85rem;">Total Invoices</div>
+                </div>
+            </div>
+            <div style="font-weight:700;color:#64748b;font-size:0.85rem;margin-bottom:0.5rem;">Monthly Revenue Trend</div>
+            <div class="revenue-bars">
+                <div class="rev-bar" style="height:40%;" title="Jan"></div>
+                <div class="rev-bar" style="height:55%;" title="Feb"></div>
+                <div class="rev-bar" style="height:45%;" title="Mar"></div>
+                <div class="rev-bar" style="height:70%;" title="Apr"></div>
+                <div class="rev-bar" style="height:60%;" title="May"></div>
+                <div class="rev-bar" style="height:85%;" title="Jun"></div>
+            </div>
+            <div class="rev-labels">
+                <div class="rev-label">Jan</div><div class="rev-label">Feb</div><div class="rev-label">Mar</div>
+                <div class="rev-label">Apr</div><div class="rev-label">May</div><div class="rev-label">Jun</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleNotif() {
+            document.getElementById('notifPanel').classList.toggle('open');
+        }
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('notifPanel');
+            if (!e.target.closest('.notif-btn') && !e.target.closest('.notif-panel')) {
+                panel.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

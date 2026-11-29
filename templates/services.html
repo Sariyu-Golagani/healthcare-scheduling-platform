@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microservices Monitor - MediCare Health Alliance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Nunito', sans-serif; background: #f0f4f8; color: #2d3748; display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .sidebar { background: linear-gradient(180deg, #023e8a 0%, #0077b6 100%); padding: 2rem 1.5rem; position: fixed; height: 100vh; width: 260px; display: flex; flex-direction: column; }
+        .sidebar-logo { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .sidebar-logo-icon { width: 45px; height: 45px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .sidebar-logo-text { font-size: 1.4rem; font-weight: 800; color: white; }
+        .nav-section-title { color: rgba(255,255,255,0.5); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin: 1.25rem 0 0.5rem; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: 12px; color: rgba(255,255,255,0.8); text-decoration: none; font-weight: 600; transition: all 0.3s; margin-bottom: 0.2rem; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); color: white; }
+        .nav-item-icon { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+        .sidebar-footer { margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.2); }
+        .main { margin-left: 260px; padding: 2rem; }
+        .topbar { background: white; padding: 1.5rem 2rem; border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .topbar h1 { font-size: 1.8rem; font-weight: 800; color: #1e293b; }
+        .topbar p { color: #64748b; }
+
+        /* SYSTEM HEALTH BANNER */
+        .health-banner { background: linear-gradient(135deg, #0077b6, #00b4d8); border-radius: 20px; padding: 1.75rem 2rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; color: white; }
+        .health-banner-left h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.4rem; }
+        .health-banner-left p { opacity: 0.85; font-size: 0.9rem; }
+        .health-indicator { display: flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.15); padding: 0.85rem 1.5rem; border-radius: 50px; }
+        .health-dot { width: 14px; height: 14px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+        .health-text { font-weight: 800; font-size: 1rem; }
+        .health-sub { font-size: 0.8rem; opacity: 0.85; }
+
+        /* ARCHITECTURE DIAGRAM */
+        .arch-card { background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 2rem; }
+        .arch-title { font-size: 1.2rem; font-weight: 800; color: #1e293b; margin-bottom: 1.5rem; }
+        .arch-flow { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
+        .arch-node { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 1rem 1.25rem; text-align: center; min-width: 120px; transition: all 0.3s; }
+        .arch-node:hover { border-color: #0077b6; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,119,182,0.15); }
+        .arch-node.gateway { border-color: #7c3aed; background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+        .arch-node.eureka  { border-color: #059669; background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+        .arch-node.auth    { border-color: #d97706; background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .arch-node.service { border-color: #0077b6; background: linear-gradient(135deg, #e0f2fe, #bae6fd); }
+        .arch-node-icon { font-size: 1.6rem; margin-bottom: 0.4rem; }
+        .arch-node-name { font-weight: 800; color: #1e293b; font-size: 0.85rem; }
+        .arch-node-port { color: #64748b; font-size: 0.75rem; font-weight: 600; }
+        .arch-arrow { font-size: 1.5rem; color: #94a3b8; padding: 0 0.5rem; }
+        .arch-services-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+        /* SERVICE CARDS */
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .service-card { background: white; border-radius: 20px; padding: 1.75rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 2px solid transparent; transition: all 0.4s; position: relative; overflow: hidden; }
+        .service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+        .service-card.up::before   { background: linear-gradient(90deg, #059669, #34d399); }
+        .service-card.down::before { background: linear-gradient(90deg, #ef4444, #fca5a5); }
+        .service-card:hover { transform: translateY(-6px); box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+        .service-card.up:hover   { border-color: #34d399; }
+        .service-card.down:hover { border-color: #fca5a5; }
+        .service-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+        .service-name { font-size: 1.05rem; font-weight: 800; color: #1e293b; }
+        .service-status-badge { padding: 0.3rem 0.85rem; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .status-up   { background: #d1fae5; color: #065f46; }
+        .status-down { background: #fee2e2; color: #991b1b; }
+        .service-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .meta-item { background: #f8fafc; border-radius: 10px; padding: 0.75rem; }
+        .meta-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 0.25rem; }
+        .meta-value { font-weight: 800; color: #374151; font-size: 0.95rem; }
+        .service-endpoint { margin-top: 1rem; background: #1e293b; border-radius: 10px; padding: 0.6rem 1rem; font-family: monospace; font-size: 0.82rem; color: #7dd3fc; }
+        .pulse-ring { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981; margin-right: 6px; animation: pulse 2s infinite; }
+        .pulse-ring.down { background: #ef4444; animation: none; }
+
+        /* JWT INFO */
+        .jwt-card { background: linear-gradient(135deg, #1e293b, #334155); border-radius: 20px; padding: 2rem; color: white; margin-bottom: 2rem; }
+        .jwt-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem; }
+        .jwt-token { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 1rem 1.25rem; font-family: monospace; font-size: 0.8rem; color: #7dd3fc; word-break: break-all; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.1); }
+        .jwt-claims { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+        .jwt-claim { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 0.85rem 1rem; }
+        .jwt-claim-key { font-size: 0.75rem; color: rgba(255,255,255,0.5); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
+        .jwt-claim-val { font-weight: 700; color: #a5f3fc; font-size: 0.9rem; }
+
+        #lastRefresh { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🏥</div>
+            <span class="sidebar-logo-text">MediCare</span>
+        </div>
+        <nav>
+            <div class="nav-section-title">Main Menu</div>
+            <a href="/dashboard" class="nav-item"><div class="nav-item-icon">📊</div> Dashboard</a>
+            <a href="/doctors" class="nav-item"><div class="nav-item-icon">👨⚕️</div> Doctors</a>
+            <a href="/appointments" class="nav-item"><div class="nav-item-icon">📅</div> Appointments</a>
+            <a href="/billing" class="nav-item"><div class="nav-item-icon">💳</div> Billing</a>
+            <a href="/records" class="nav-item"><div class="nav-item-icon">📋</div> Medical Records</a>
+            <div class="nav-section-title">System</div>
+            <a href="/services" class="nav-item active"><div class="nav-item-icon">⚙️</div> Microservices</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="/logout" class="nav-item"><div class="nav-item-icon">🚪</div> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <h1>⚙️ Microservices Monitor</h1>
+                <p>Eureka Service Discovery · API Gateway · JWT Auth</p>
+            </div>
+            <span id="lastRefresh">Last refreshed: just now</span>
+        </div>
+
+        <!-- SYSTEM HEALTH -->
+        <div class="health-banner">
+            <div class="health-banner-left">
+                <h2>🏥 MediCare Health Alliance — System Status</h2>
+                <p>All microservices operational · Eureka Discovery active · API Gateway routing requests</p>
+            </div>
+            <div class="health-indicator">
+                <div class="health-dot"></div>
+                <div>
+                    <div class="health-text">All Systems UP</div>
+                    <div class="health-sub">6/6 services running</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ARCHITECTURE FLOW -->
+        <div class="arch-card">
+            <div class="arch-title">🗺️ Microservices Architecture Flow</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
+                <div class="arch-flow">
+                    <div class="arch-node">
+                        <div class="arch-node-icon">🌐</div>
+                        <div class="arch-node-name">Client</div>
+                        <div class="arch-node-port">Browser</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-node auth">
+                        <div class="arch-node-icon">🔒</div>
+                        <div class="arch-node-name">JWT Auth</div>
+                        <div class="arch-node-port">:9000</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-node gateway">
+                        <div class="arch-node-icon">🚪</div>
+                        <div class="arch-node-name">API Gateway</div>
+                        <div class="arch-node-port">:8080</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-node eureka">
+                        <div class="arch-node-icon">🔍</div>
+                        <div class="arch-node-name">Eureka</div>
+                        <div class="arch-node-port">:8761</div>
+                    </div>
+                </div>
+                <div class="arch-arrow" style="transform:rotate(90deg);">→</div>
+                <div class="arch-services-row">
+                    <div class="arch-node service">
+                        <div class="arch-node-icon">👨⚕️</div>
+                        <div class="arch-node-name">Doctor Service</div>
+                        <div class="arch-node-port">:8081</div>
+                    </div>
+                    <div class="arch-node service">
+                        <div class="arch-node-icon">📅</div>
+                        <div class="arch-node-name">Appointment Service</div>
+                        <div class="arch-node-port">:8082</div>
+                    </div>
+                    <div class="arch-node service">
+                        <div class="arch-node-icon">💳</div>
+                        <div class="arch-node-name">Billing Service</div>
+                        <div class="arch-node-port">:8083</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SERVICE CARDS -->
+        <div class="services-grid">
+            {% for svc in services %}
+            <div class="service-card {{ 'up' if svc.status == 'UP' else 'down' }}">
+                <div class="service-card-header">
+                    <div class="service-name">
+                        <span class="pulse-ring {{ '' if svc.status == 'UP' else 'down' }}"></span>
+                        {{ svc.name }}
+                    </div>
+                    <span class="service-status-badge {{ 'status-up' if svc.status == 'UP' else 'status-down' }}">
+                        {{ svc.status }}
+                    </span>
+                </div>
+                <div class="service-meta">
+                    <div class="meta-item">
+                        <div class="meta-label">Port</div>
+                        <div class="meta-value">{{ svc.port }}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Instances</div>
+                        <div class="meta-value">{{ svc.instances }}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Uptime</div>
+                        <div class="meta-value">99.9%</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Latency</div>
+                        <div class="meta-value" id="latency-{{ loop.index }}">—</div>
+                    </div>
+                </div>
+                <div class="service-endpoint">GET {{ svc.endpoint }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- JWT INFO -->
+        <div class="jwt-card">
+            <div class="jwt-title">🔒 JWT Authentication — Token Structure</div>
+            <div class="jwt-token">
+                eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.<span style="color:#86efac;">eyJzdWIiOiJ1c2VyMSIsInJvbGUiOiJwYXRpZW50IiwiaWF0IjoxNzE4MDAwMDAwLCJleHAiOjE3MTgwODY0MDB9</span>.<span style="color:#fbbf24;">SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span>
+            </div>
+            <div class="jwt-claims">
+                <div class="jwt-claim">
+                    <div class="jwt-claim-key">Algorithm</div>
+                    <div class="jwt-claim-val">HS256</div>
+                </div>
+                <div class="jwt-claim">
+                    <div class="jwt-claim-key">Subject (sub)</div>
+                    <div class="jwt-claim-val">{{ name }}</div>
+                </div>
+                <div class="jwt-claim">
+                    <div class="jwt-claim-key">Role</div>
+                    <div class="jwt-claim-val">{{ role }}</div>
+                </div>
+                <div class="jwt-claim">
+                    <div class="jwt-claim-key">Expiry (exp)</div>
+                    <div class="jwt-claim-val">24h</div>
+                </div>
+                <div class="jwt-claim">
+                    <div class="jwt-claim-key">Issuer</div>
+                    <div class="jwt-claim-val">medicare-auth</div>
+                </div>
+                <div class="jwt-claim">
+                    <div class="jwt-claim-key">Scope</div>
+                    <div class="jwt-claim-val">health:read write</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Simulate latency readings
+        const latencies = [12, 8, 15, 5, 6, 9];
+        latencies.forEach((ms, i) => {
+            const el = document.getElementById(`latency-${i+1}`);
+            if (el) el.textContent = ms + 'ms';
+        });
+
+        // Auto-refresh timestamp
+        function updateRefresh() {
+            document.getElementById('lastRefresh').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString();
+        }
+        setInterval(updateRefresh, 30000);
+    </script>
+</body>
+</html>
